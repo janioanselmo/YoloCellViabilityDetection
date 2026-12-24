@@ -123,6 +123,7 @@ def preparar(monkeypatch, tmp_path):
     (tmp_path / "saida").mkdir()
     torch = types.ModuleType("torch")
     torch.__version__ = "0"
+    torch.Tensor = type("Tensor", (), {})  # o scipy novo procura esta classe quando ha um torch carregado
     torch.manual_seed = lambda s: None
     torch.cuda = types.SimpleNamespace(is_available=lambda: False)
     ultralytics = types.ModuleType("ultralytics")
