@@ -83,6 +83,7 @@ yolo_dataset/
 yolo_training/
 yolo_optimization/
 patches_dataset/
+resultados/
 runs/
 *.pt
 *.onnx

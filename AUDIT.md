@@ -23,18 +23,14 @@ The README instructed users to execute `tcc_yolo_cell_detection.ipynb`, but the 
 
 ### 2. Kaggle-specific hardcoded paths
 
-**Status:** Documented, not changed in code.
-
-The notebook relies heavily on paths such as `/kaggle/input/...` and `/kaggle/working/...`. This is valid for the original environment, but it limits local execution.
-
-Recommended next step:
+**Status:** Fixed on 24/12/2026 (DD/MM/YYYY). Both roots are defined only in the setup cell:
 
 ```python
 DATA_ROOT = Path(os.getenv("YOLO_CELL_DATA_ROOT", "/kaggle/input/dataset2-tcc/DatasetV2"))
 WORK_ROOT = Path(os.getenv("YOLO_CELL_WORK_ROOT", "/kaggle/working"))
 ```
 
-This would keep Kaggle compatibility while allowing local overrides.
+The defaults keep Kaggle compatibility and the environment variables allow local overrides.
 
 ### 3. Generated artifacts were not ignored
 
@@ -55,6 +51,8 @@ Recommended extraction:
 - `src/cell_viability/dataset.py`
 
 ### 2. Dataset conversion lacks automated tests
+
+**Status:** Fixed on 24/12/2026: `tests/test_notebook.py` runs the whole notebook with synthetic data and a fake detector.
 
 The COCO-to-YOLO conversion is central to the project and should have a small smoke test with synthetic annotations. This would catch coordinate conversion regressions without requiring the full dataset.
 
@@ -84,6 +82,15 @@ python -m cell_viability.infer --weights best.pt --input images/ --conf 0.55
   - threshold metric calculation.
   - single-image inference path validation.
 
+## Scientific Review of 24/12/2026
+
+- Typed-in results (test F1, validation mAP, per-class metrics and threshold curve) were removed from the notebook and README. No value replaced them: a new training is required.
+- The quality filter is computed from, and applied to, the training split only. Validation and test keep the complete ground truth, including images without cells.
+- Every strategy starts from the same configuration and changes a single factor, with the same three seeds. `dropout` was dropped because Ultralytics applies it to classification models only.
+- Strategy and threshold are selected on validation and saved before the test set is evaluated.
+- Block 1B checks for repeated images across the splits. It has not been run on the real dataset yet.
+- Ultralytics is limited to the 8.3 series, and arguments removed by later releases (`save_hybrid`, `boxes`) were dropped.
+
 ## Risk Notes
 
-No scientific thresholds, model metrics, training parameters or notebook experiment logic were changed in this contribution. The applied changes are structural/documentation improvements intended to reduce user friction and accidental repository pollution.
+The first review (before 24/12/2026) changed only structure and documentation. The review above changes the experiment: metrics will differ from any previously reported, and earlier trained weights should not be compared with new ones. The effective configuration of the baseline training is unchanged, but its training labels now come from a filter computed on the training split only.
